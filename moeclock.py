@@ -480,6 +480,8 @@ class MoeClock(QMainWindow):
             for x in all_files
         )
 
+        print("全ファイル数:", len(all_files))
+        print("拡張子別:", dict(extensions))
 
         supported = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
 
