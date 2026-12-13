@@ -470,20 +470,57 @@ class MoeClock(QMainWindow):
         p = Path(self.wallpaper_dir)
         if not p.is_dir():
             return []
-        return [str(x) for x in p.rglob("*") if x.is_file() and x.suffix.lower() in (".jpg", ".jpeg", ".png", ".bmp", ".webp")]
+
+        all_files = [x for x in p.rglob("*") if x.is_file()]
+
+        from collections import Counter
+
+        extensions = Counter(
+            x.suffix.lower() or "(拡張子なし)"
+            for x in all_files
+        )
+
+
+        supported = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
+
+        files = [
+            str(x.resolve())
+            for x in all_files
+            if x.suffix.lower() in supported
+        ]
+
+        print("対応画像数:", len(files))
+        print("========================")
+
+        return files
 
     def change_wallpaper(self, force=False):
         files = self.find_wallpapers()
+
+        print(
+            f"[壁紙診断] 総数={len(files)}, "
+            f"使用済み={len(self.used_wallpapers)}"
+        )
+
         if not files:
             self.current_wallpaper = None
             self.render()
             return
+
         candidates = [x for x in files if x not in self.used_wallpapers]
+
+        print(f"[壁紙診断] 未使用={len(candidates)}")
+
         if not candidates:
+            print("[警告] 使用履歴をリセットしました")
             self.used_wallpapers = []
             candidates = files
+
         self.current_wallpaper = random.choice(candidates)
         self.used_wallpapers.append(self.current_wallpaper)
+
+        print(f"[壁紙診断] 選択={self.current_wallpaper}")
+
         self._resize_to_wallpaper()
         self.render()
         self.save_config()
@@ -630,9 +667,9 @@ class MoeClock(QMainWindow):
                 now = dt.datetime.now()
                 year, date, time = now.strftime("%Yねん"), now.strftime("%m/%d"), now.strftime("%H:%M")
                 xoff = aw // 2 + 10
-                year_y, date_y, time_y, now_y = 38, 57, 81, 108
+                year_y, date_y, time_y, now_y = 38+8, 57+8, 81+8, 108+8
                 if callout_type in (1, 3):
-                    year_y, date_y, time_y, now_y = 28, 47, 71, 98
+                    year_y, date_y, time_y, now_y = 28-12, 47-12, 71-12, 98-12
                 if callout_type in (2, 3):
                     xoff = 40
 
